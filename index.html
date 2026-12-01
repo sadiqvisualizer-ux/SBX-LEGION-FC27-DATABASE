@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg:#08090c;
+  --panel:#12151c;
+  --panel2:#191d26;
+  --red:#ed343d;
+  --text:#f5f5f7;
+  --muted:#858b98;
+  --border:#252a34;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  padding:25px 5%;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+.logo{
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+.logo span{color:var(--red)}
+.status{
+  color:#9da4b0;
+  font-size:12px;
+}
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:30px 5%;
+}
+.hero{
+  padding:35px 0;
+}
+.hero small{
+  color:var(--red);
+  font-weight:bold;
+  letter-spacing:3px;
+}
+.hero h1{
+  font-size:clamp(36px,8vw,80px);
+  margin:12px 0;
+  line-height:.95;
+  font-weight:900;
+}
+.hero p{color:var(--muted)}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:25px 0;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:20px;
+  border-radius:12px;
+}
+.card small{color:var(--muted)}
+.card strong{
+  display:block;
+  font-size:28px;
+  margin-top:8px;
+}
+.tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:30px 0 18px;
+}
+button{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-weight:bold;
+}
+button.active,button.primary{
+  background:var(--red);
+  border-color:var(--red);
+}
+input,select{
+  background:#10131a;
+  color:white;
+  border:1px solid var(--border);
+  padding:12px;
+  border-radius:8px;
+  width:100%;
+  margin:7px 0;
+}
+.table-wrap{
+  overflow-x:auto;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:650px;
+}
+th,td{
+  padding:14px 12px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+}
+th{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+}
+tr:last-child td{border-bottom:0}
+.rank{
+  color:var(--red);
+  font-weight:bold;
+}
+.points{
+  font-weight:bold;
+  font-size:17px;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  margin-top:16px;
+}
+.match{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:12px;
+  align-items:center;
+  padding:15px;
+  border-bottom:1px solid var(--border);
+}
+.match:last-child{border-bottom:0}
+.player{
+  font-weight:bold;
+}
+.right{text-align:right}
+.score{
+  background:#090b10;
+  padding:9px 13px;
+  border-radius:8px;
+  font-weight:bold;
+  min-width:70px;
+  text-align:center;
+}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+#message{
+  margin:12px 0;
+  color:#8de0a2;
+}
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:30px;
+  border-top:1px solid var(--border);
+  margin-top:50px;
+}
+@media(max-width:650px){
+  header{padding:18px 4%}
+  .container{padding:20px 4%}
+  .cards{grid-template-columns:1fr}
+  .hero h1{font-size:45px}
+  .match{gap:5px;padding:12px 5px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SBX <span>LEGION</span></div>
+  <div class="status">FC27 LEAGUE</div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <small>SEASON 01 / FC 27</small>
+    <h1>THE<br>LEAGUE.</h1>
+    <p>18 players. One champion.</p>
+  </section>
+
+  <div class="cards">
+    <div class="card">
+      <small>PLAYERS</small>
+      <strong id="playerCount">18</strong>
+    </div>
+    <div class="card">
+      <small>TOTAL MATCHES</small>
+      <strong id="matchCount">153</strong>
+    </div>
+    <div class="card">
+      <small>PLAYED</small>
+      <strong id="playedCount">0</strong>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" onclick="showTab('standings',this)">Standings</button>
+    <button onclick="showTab('fixtures',this)">Fixtures</button>
+    <button onclick="showTab('admin',this)">Admin</button>
+  </div>
+
+  <section id="standings">
+    <h2>LEAGUE TABLE</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>POS</th>
+            <th>PLAYER</th>
+            <th>PL</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>+/−</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="fixtures" class="hidden">
+    <h2>FIXTURES</h2>
+    <input id="playerSearch" placeholder="Search player..." oninput="renderFixtures()">
+    <div id="fixtureList" class="panel"></div>
+  </section>
+
+  <section id="admin" class="hidden">
+    <h2>ADMIN PANEL</h2>
+    <div class="panel">
+      <label>Admin password</label>
+      <input type="password" id="adminPassword" placeholder="Enter admin password">
+      <button class="primary" onclick="loginAdmin()">Login</button>
+      <div id="adminArea" class="hidden">
+        <hr>
+        <h3>Update Match Score</h3>
+        <select id="matchSelect"></select>
+        <input type="number" id="homeScore" placeholder="Home goals" min="0">
+        <input type="number" id="awayScore" placeholder="Away goals" min="0">
+        <button class="primary" onclick="submitScore()">Save Score</button>
+        <button onclick="refreshData()">Refresh Data</button>
+      </div>
+      <div id="message"></div>
+    </div>
+  </section>
+</div>
+
+<footer>SBX LEGION · FC27 LEAGUE</footer>
+
+<script>
+let league = {players:[],matches:[],standings:[]};
+let isAdmin = false;
+
+function loadData(){
+  google.script.run
+    .withSuccessHandler(data=>{
+      league=data;
+      renderAll();
+    })
+    .withFailureHandler(err=>{
+      document.getElementById("message").textContent=err.message;
+    })
+    .getLeagueData();
+}
+
+function refreshData(){
+  loadData();
+}
+
+function renderAll(){
+  document.getElementById("playerCount").textContent=league.players.length;
+  document.getElementById("matchCount").textContent=league.matches.length;
+  document.getElementById("playedCount").textContent=
+    league.matches.filter(m=>m.status==="Played").length;
+  renderStandings();
+  renderFixtures();
+  renderAdminMatches();
+}
+
+function renderStandings(){
+  const body=document.getElementById("standingsBody");
+  body.innerHTML="";
+  league.standings.forEach(s=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td class="rank">${s.rank}</td>
+      <td><b>${escapeHTML(s.player)}</b></td>
+      <td>${s.played}</td>
+      <td>${s.wins}</td>
+      <td>${s.draws}</td>
+      <td>${s.losses}</td>
+      <td>${s.gf}</td>
+      <td>${s.gd>0?"+":""}${s.gd}</td>
+      <td class="points">${s.points}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+function renderFixtures(){
+  const search=(document.getElementById("playerSearch")?.value||"")
+    .trim().toLowerCase();
+
+  const list=document.getElementById("fixtureList");
+  if(!list)return;
+  list.innerHTML="";
+
+  let matches=league.matches;
+  if(search){
+    matches=matches.filter(m=>
+      String(m.home).toLowerCase().includes(search)||
+      String(m.away).toLowerCase().includes(search)
+    );
+  }
+
+  matches.forEach(m=>{
+    const div=document.createElement("div");
+    div.className="match";
+    div.innerHTML=`
+      <div class="player">${escapeHTML(m.home)}</div>
+      <div class="score">${m.status==="Played"
+        ?m.homeGoals+" - "+m.awayGoals
+        :"VS"}</div>
+      <div class="player right">${escapeHTML(m.away)}</div>`;
+    list.appendChild(div);
+  });
+
+  if(!matches.length){
+    list.innerHTML='<p class="muted">No matches found.</p>';
+  }
+}
+
+function renderAdminMatches(){
+  const select=document.getElementById("matchSelect");
+  if(!select)return;
+  select.innerHTML="";
+  league.matches.forEach(m=>{
+    const option=document.createElement("option");
+    option.value=m.id;
+    option.textContent=
+      m.id+". "+m.home+" vs "+m.away+
+      (m.status==="Played"?" ["+m.homeGoals+"-"+m.awayGoals+"]":"");
+    select.appendChild(option);
+  });
+}
+
+function showTab(tab,btn){
+  ["standings","fixtures","admin"].forEach(id=>{
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(tab).classList.remove("hidden");
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function loginAdmin(){
+  const password=document.getElementById("adminPassword").value;
+  google.script.run
+    .withSuccessHandler(ok=>{
+      if(ok){
+        isAdmin=true;
+        document.getElementById("adminArea").classList.remove("hidden");
+        document.getElementById("message").textContent="Admin access granted.";
+      }else{
+        document.getElementById("message").textContent="Wrong password.";
+      }
+    })
+    .verifyAdmin(password);
+}
+
+function submitScore(){
+  if(!isAdmin)return;
+
+  const id=document.getElementById("matchSelect").value;
+  const home=Number(document.getElementById("homeScore").value);
+  const away=Number(document.getElementById("awayScore").value);
+  const password=document.getElementById("adminPassword").value;
+
+  if(document.getElementById("homeScore").value===""||
+     document.getElementById("awayScore").value===""){
+    document.getElementById("message").textContent="Enter both scores.";
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(msg=>{
+      document.getElementById("message").textContent=msg;
+      document.getElementById("homeScore").value="";
+      document.getElementById("awayScore").value="";
+      loadData();
+    })
+    .withFailureHandler(err=>{
+      document.getElementById("message").textContent=err.message;
+    })
+    .saveScore(id,home,away,password);
+}
+
+function escapeHTML(str){
+  return String(str??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+loadData();
+</script>
+</body>
+</html>
