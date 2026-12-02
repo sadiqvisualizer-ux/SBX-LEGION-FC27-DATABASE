@@ -67,7 +67,7 @@ select{background:#0d0d0f;color:var(--tx);border:1px solid var(--line);border-ra
 <div id="app"></div>
 
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJ5n-1LrbbcC9S-wscQRg3JdrWqY6sc7jImH3X0Qo1gGhOaWb_b2a0AnMbIvrCsJEg/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWTzBbZH1mj2cZUmY4fCL9FDaFObLI9Z5_ICoLNGpv_BO3LK1MlTRB1Glz770iC6Kv/exec";
 const P=["Abshar","Suhail HR","Amal","Sreeraj","Shoaib","Bujasim","Sibin","Farooq","Sadiq","Anshad","Shabeeb","Zadq","Shahmil","Aqeel","Thanseel","Jasil","Suhail","Faijas"];
 const HASH="a8f5ae7a250c4006be6b34e98af30cbb039aa7e53c93fa3a0a64e91cd7eacdc5";
 const S={r:{},p:{}};
@@ -76,7 +76,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
 function gen(){const n=18,a=[...Array(n).keys()],F=[];for(let r=0;r<n-1;r++){const w=[];for(let i=0;i<n/2;i++){let h=a[i],b=a[n-1-i];if(i==0?r%2:(i+r)%2)[h,b]=[b,h];w.push({id:'m'+r+'-'+i,h,a:b})}F.push(w);a.splice(1,0,a.pop())}return F}
 const FX=gen(),ALL=FX.flat();
-let adm=ss('adm')==='1',tab=ss('tab')||'table',showLogin=false,err='',fixtureSearch='',loading=true;
+let adm=ss('adm')==='1',tab=ss('tab')||'table',showLogin=false,err='',fixtureSearch='',loading=true,TOKEN=ss('tok')||'';
 
 function h2h(a,b){const m=ALL.find(m=>(m.h==a.i&&m.a==b.i)||(m.h==b.i&&m.a==a.i)),r=m&&S.r[m.id];if(!r)return 0;const x=m.h==a.i?r[0]:r[1],y=m.h==a.i?r[1]:r[0];return y>x?1:y<x?-1:0}
 function table(){const t=P.map((n,i)=>({i,n,p:0,w:0,d:0,l:0,gf:0,ga:0}));
@@ -123,18 +123,19 @@ async function commit(fn){
   render();
   try{
     const matches=ALL.map(m=>({id:m.id,home:P[m.h],away:P[m.a],score:S.r[m.id]||null}));
-    await fetch(SCRIPT_URL,{
+    const res=await fetch(SCRIPT_URL,{
       method:"POST",
-      mode:"no-cors",
-      headers:{"Content-Type":"text/plain"},
-      body:JSON.stringify({action:"saveScores",matches,r:S.r,p:S.p})
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"saveScores",token:TOKEN,matches,r:S.r,p:S.p})
     });
-    toast("Score submitted!");
+    const d=await res.json();
+    if(!d.ok)throw new Error(d.error||"Save failed");
+    toast("Saved to Google Sheet ✔");
   }catch(e){
     const o=JSON.parse(snap);
     S.r=o.r;S.p=o.p;
     render();
-    toast("Could not save score");
+    toast("Not saved: "+(e&&e.message||"network error"));
   }
 }
 
@@ -145,7 +146,7 @@ if(a=='tab'){tab=b.dataset.t;ss('tab',tab);render()}
 else if(a=='pickplayer'){fixtureSearch=b.dataset.n;render()}
 else if(a=='login'){showLogin=true;err='';render()}
 else if(a=='close'){showLogin=false;render()}
-else if(a=='out'){adm=false;ss('adm','0');render()}
+else if(a=='out'){adm=false;TOKEN='';ss('adm','0');ss('tok','');render()}
 else if(a=='clear'){commit(()=>{delete S[b.dataset.s][b.dataset.k]})}
 else if(a=='save'){const k=b.dataset.k,s=b.dataset.s,v=[...document.querySelectorAll('[data-in="'+k+'"]')].map(i=>i.value.trim());
 if(v[0]===''&&v[1]===''){commit(()=>{delete S[s][k]});return}
@@ -155,7 +156,7 @@ else if(a=='jpg'){const T=table(),canvas=document.createElement('canvas'),ctx=ca
 document.addEventListener('input',ev=>{if(ev.target.id==='fixtureSearch'){fixtureSearch=ev.target.value;const pos=ev.target.selectionStart;render();const n=$('#fixtureSearch');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
 document.addEventListener('change',ev=>{const w=ev.target.closest('[data-w]');if(w&&w.value!=='')commit(()=>{S.p[w.dataset.w]=+w.value})});
 document.addEventListener('submit',async ev=>{ev.preventDefault();if(ev.target.id!='lf')return;
-if(await ok($('#em').value,$('#pw').value)){adm=true;ss('adm','1');showLogin=false}else err='Wrong email or password';render()});
+if(await ok($('#em').value,$('#pw').value)){adm=true;TOKEN=$('#pw').value;ss('adm','1');ss('tok',TOKEN);showLogin=false}else err='Wrong email or password';render()});
 
 render();
 load();
