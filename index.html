@@ -1,164 +1,785 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark" style="color-scheme: dark;"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SBX Legion – FC 27 League</title>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&amp;display=swap" rel="stylesheet">
-<style>
-:root{--bg:#09090a;--card:#141416;--line:#2a2a2f;--red:#e10600;--red2:#7a0300;--tx:#f4f4f5;--mut:#9b9ba4;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:radial-gradient(900px 400px at 50% -80px,#3a0200,transparent),var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#app{max-width:760px;margin:0 auto;padding:14px 12px 40px}
-h1,h2,.hd{font-family:Oswald,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0}
-header{display:flex;align-items:center;gap:12px}
-header img.lg{width:58px;height:58px;border-radius:12px;border:2px solid var(--red)}
-header .t{flex:1;min-width:0}
-header h1{font-size:24px;line-height:1.1}
-header img.fc{height:20px;margin-top:5px;display:block}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--red);color:#fff;font-weight:600}
-button.g{background:#1e1e22;border:1px solid var(--line);color:var(--tx)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
-.stats b{display:block;font:700 20px Oswald,sans-serif;color:var(--red)}
-.stats span{font-size:11px;color:var(--mut);text-transform:uppercase}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;background:#1a1a1d;border:1px solid var(--line);color:var(--mut)}
-.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-.sc-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 5px;text-align:center;white-space:nowrap}
-th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line)}
-td:nth-child(2),th:nth-child(2){text-align:left;font-weight:600;width:100%}
-tr.q td:first-child{box-shadow:inset 3px 0 var(--red)}
-tr.q td:first-child b{color:var(--red)}
-td.pts{font-weight:800;color:#fff}
-.note{font-size:12px;color:var(--mut);margin:8px 2px 0}
-.m{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.m:last-child{border-bottom:0}
-.m .h{text-align:right;font-weight:600}.m .a{font-weight:600}
-.m .s{min-width:62px;text-align:center;font:700 17px Oswald,sans-serif;background:#0d0d0f;border-radius:8px;padding:4px 8px}
-.m .s.n{color:var(--mut);font-size:13px}
-.m input{width:40px;padding:7px 4px;text-align:center;background:#0d0d0f;border:1px solid var(--line);border-radius:8px;color:var(--tx);font:inherit}
-.m .row{display:flex;align-items:center;gap:5px}
-.m .btns{grid-column:1/-1;display:flex;gap:6px;justify-content:center}
-.m .btns button{padding:6px 12px;font-size:13px}
-.hd{font-size:15px;margin:0 0 6px;color:var(--red)}
-.agg{font-size:13px;color:var(--mut);margin-top:6px;text-align:center}
-select{background:#0d0d0f;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit}
-.champ{text-align:center;padding:18px;background:linear-gradient(135deg,var(--red2),#1a0000);border:1px solid var(--red);border-radius:14px;margin-bottom:12px}
-.champ h2{font-size:30px}
-.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.pick button{padding:6px 11px;font-size:13px}
-.modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
-.modal form{background:var(--card);border:1px solid var(--red);border-radius:14px;padding:18px;width:100%;max-width:340px;display:grid;gap:10px}
-.modal input{padding:11px;background:#0d0d0f;border:1px solid var(--line);border-radius:8px;color:var(--tx);font:inherit;width:100%}
-.err{color:#ff6b63;font-size:13px;min-height:16px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;border:1px solid var(--red);padding:10px 14px;border-radius:10px;font-size:13px;z-index:30;max-width:90%}
-.adm{display:inline-block;background:var(--red);color:#fff;font-size:10px;padding:2px 7px;border-radius:6px;vertical-align:middle;margin-left:6px}
-</style>
-</head>
-<body>
-<!-- >>> PASTE YOUR TWO ORIGINAL LOGO LINES HERE, replacing these two placeholders <<< -->
-<img id="l1" hidden alt="" src="">
-<img id="l2" hidden alt="" src="">
+<!doctype html>
+<html lang="en" data-theme="dark" style="color-scheme: dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>SBX Legion – FC 27 League</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #09090a;
+        --card: #141416;
+        --line: #2a2a2f;
+        --red: #e10600;
+        --red2: #7a0300;
+        --tx: #f4f4f5;
+        --mut: #9b9ba4;
+        color-scheme: dark;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(900px 400px at 50% -80px, #3a0200, transparent),
+          var(--bg);
+        color: var(--tx);
+        font:
+          15px/1.4 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      #app {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 14px 12px 40px;
+      }
+      h1,
+      h2,
+      .hd {
+        font-family: Oswald, Impact, "Arial Narrow", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header img.lg {
+        width: 58px;
+        height: 58px;
+        border-radius: 12px;
+        border: 2px solid var(--red);
+      }
+      header .t {
+        flex: 1;
+        min-width: 0;
+      }
+      header h1 {
+        font-size: 24px;
+        line-height: 1.1;
+      }
+      header img.fc {
+        height: 20px;
+        margin-top: 5px;
+        display: block;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: var(--red);
+        color: #fff;
+        font-weight: 600;
+      }
+      button.g {
+        background: #1e1e22;
+        border: 1px solid var(--line);
+        color: var(--tx);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .stats div {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px;
+        text-align: center;
+      }
+      .stats b {
+        display: block;
+        font:
+          700 20px Oswald,
+          sans-serif;
+        color: var(--red);
+      }
+      .stats span {
+        font-size: 11px;
+        color: var(--mut);
+        text-transform: uppercase;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .tabs button {
+        flex: 1;
+        background: #1a1a1d;
+        border: 1px solid var(--line);
+        color: var(--mut);
+      }
+      .tabs button.on {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+      .sc-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 8px 5px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      th {
+        color: var(--mut);
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--line);
+      }
+      td:nth-child(2),
+      th:nth-child(2) {
+        text-align: left;
+        font-weight: 600;
+        width: 100%;
+      }
+      tr.q td:first-child {
+        box-shadow: inset 3px 0 var(--red);
+      }
+      tr.q td:first-child b {
+        color: var(--red);
+      }
+      td.pts {
+        font-weight: 800;
+        color: #fff;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--mut);
+        margin: 8px 2px 0;
+      }
+      .m {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .m:last-child {
+        border-bottom: 0;
+      }
+      .m .h {
+        text-align: right;
+        font-weight: 600;
+      }
+      .m .a {
+        font-weight: 600;
+      }
+      .m .s {
+        min-width: 62px;
+        text-align: center;
+        font:
+          700 17px Oswald,
+          sans-serif;
+        background: #0d0d0f;
+        border-radius: 8px;
+        padding: 4px 8px;
+      }
+      .m .s.n {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .m input {
+        width: 40px;
+        padding: 7px 4px;
+        text-align: center;
+        background: #0d0d0f;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--tx);
+        font: inherit;
+      }
+      .m .row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .m .btns {
+        grid-column: 1/-1;
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+      }
+      .m .btns button {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      .hd {
+        font-size: 15px;
+        margin: 0 0 6px;
+        color: var(--red);
+      }
+      .agg {
+        font-size: 13px;
+        color: var(--mut);
+        margin-top: 6px;
+        text-align: center;
+      }
+      select {
+        background: #0d0d0f;
+        color: var(--tx);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px;
+        font: inherit;
+      }
+      .champ {
+        text-align: center;
+        padding: 18px;
+        background: linear-gradient(135deg, var(--red2), #1a0000);
+        border: 1px solid var(--red);
+        border-radius: 14px;
+        margin-bottom: 12px;
+      }
+      .champ h2 {
+        font-size: 30px;
+      }
+      .pick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .pick button {
+        padding: 6px 11px;
+        font-size: 13px;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: #000c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 20;
+      }
+      .modal form {
+        background: var(--card);
+        border: 1px solid var(--red);
+        border-radius: 14px;
+        padding: 18px;
+        width: 100%;
+        max-width: 340px;
+        display: grid;
+        gap: 10px;
+      }
+      .modal input {
+        padding: 11px;
+        background: #0d0d0f;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--tx);
+        font: inherit;
+        width: 100%;
+      }
+      .err {
+        color: #ff6b63;
+        font-size: 13px;
+        min-height: 16px;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        background: #222;
+        border: 1px solid var(--red);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        z-index: 30;
+        max-width: 90%;
+      }
+      .adm {
+        display: inline-block;
+        background: var(--red);
+        color: #fff;
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        vertical-align: middle;
+        margin-left: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- >>> PASTE YOUR TWO ORIGINAL LOGO LINES HERE, replacing these two placeholders <<< -->
+    <img id="l1" hidden alt="" src="" />
+    <img id="l2" hidden alt="" src="" />
 
-<div id="app"></div>
+    <div id="app"></div>
 
-<script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWTzBbZH1mj2cZUmY4fCL9FDaFObLI9Z5_ICoLNGpv_BO3LK1MlTRB1Glz770iC6Kv/exec";
-const P=["Abshar","Suhail HR","Amal","Sreeraj","Shoaib","Bujasim","Sibin","Farooq","Sadiq","Anshad","Shabeeb","Zadq","Shahmil","Aqeel","Thanseel","Jasil","Suhail","Faijas"];
-const HASH="a8f5ae7a250c4006be6b34e98af30cbb039aa7e53c93fa3a0a64e91cd7eacdc5";
-const S={r:{},p:{}};
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
-function gen(){const n=18,a=[...Array(n).keys()],F=[];for(let r=0;r<n-1;r++){const w=[];for(let i=0;i<n/2;i++){let h=a[i],b=a[n-1-i];if(i==0?r%2:(i+r)%2)[h,b]=[b,h];w.push({id:'m'+r+'-'+i,h,a:b})}F.push(w);a.splice(1,0,a.pop())}return F}
-const FX=gen(),ALL=FX.flat();
-let adm=ss('adm')==='1',tab=ss('tab')||'table',showLogin=false,err='',fixtureSearch='',loading=true,TOKEN=ss('tok')||'';
+    <script>
+      const SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbyuFPsDO3vrXCoKNs1TXn4tl6FaTVY2tx3fKepA9JkZfw5Jei5lqqKwinTN25pP_sV0/exec";
+      const P = [
+        "Abshar",
+        "Suhail HR",
+        "Amal",
+        "Sreeraj",
+        "Shoaib",
+        "Bujasim",
+        "Sibin",
+        "Farooq",
+        "Sadiq",
+        "Anshad",
+        "Shabeeb",
+        "Zadq",
+        "Shahmil",
+        "Aqeel",
+        "Thanseel",
+        "Jasil",
+        "Suhail",
+        "Faijas",
+      ];
+      const HASH =
+        "a8f5ae7a250c4006be6b34e98af30cbb039aa7e53c93fa3a0a64e91cd7eacdc5";
+      const S = { r: {}, p: {} };
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const ss = (k, v) => {
+        try {
+          if (v === undefined) return sessionStorage.getItem(k);
+          sessionStorage.setItem(k, v);
+        } catch (e) {
+          return null;
+        }
+      };
+      function gen() {
+        const n = 18,
+          a = [...Array(n).keys()],
+          F = [];
+        for (let r = 0; r < n - 1; r++) {
+          const w = [];
+          for (let i = 0; i < n / 2; i++) {
+            let h = a[i],
+              b = a[n - 1 - i];
+            if (i == 0 ? r % 2 : (i + r) % 2) [h, b] = [b, h];
+            w.push({ id: "m" + r + "-" + i, h, a: b });
+          }
+          F.push(w);
+          a.splice(1, 0, a.pop());
+        }
+        return F;
+      }
+      const FX = gen(),
+        ALL = FX.flat();
+      let adm = ss("adm") === "1",
+        tab = ss("tab") || "table",
+        showLogin = false,
+        err = "",
+        fixtureSearch = "",
+        loading = true,
+        TOKEN = ss("tok") || "";
 
-function h2h(a,b){const m=ALL.find(m=>(m.h==a.i&&m.a==b.i)||(m.h==b.i&&m.a==a.i)),r=m&&S.r[m.id];if(!r)return 0;const x=m.h==a.i?r[0]:r[1],y=m.h==a.i?r[1]:r[0];return y>x?1:y<x?-1:0}
-function table(){const t=P.map((n,i)=>({i,n,p:0,w:0,d:0,l:0,gf:0,ga:0}));
-ALL.forEach(m=>{const r=S.r[m.id];if(!r)return;const H=t[m.h],A=t[m.a];H.p++;A.p++;H.gf+=r[0];H.ga+=r[1];A.gf+=r[1];A.ga+=r[0];if(r[0]>r[1])H.w++;else if(r[0]<r[1])A.w++;else{H.d++;A.d++}});
-t.forEach(x=>{x.l=x.p-x.w-x.d;x.gd=x.gf-x.ga;x.pts=x.w*3+x.d});
-return t.sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||h2h(a,b)||a.n.localeCompare(b.n))}
-function row(k,s,h,a){const r=S[s][k];let mid,btn='';
-if(adm){mid=`<div class="row"><input inputmode="numeric" data-in="${k}" value="${r?r[0]:''}"><b>-</b><input inputmode="numeric" data-in="${k}" value="${r?r[1]:''}"></div>`;btn=`<div class="btns"><button data-a="save" data-k="${k}" data-s="${s}">Save result</button>${r?`<button class="g" data-a="clear" data-k="${k}" data-s="${s}">Clear</button>`:''}</div>`}
-else mid=`<div class="s ${r?'':'n'}">${r?r[0]+' - '+r[1]:'vs'}</div>`;
-return `<div class="m"><span class="h">${esc(h)}</span>${mid}<span class="a">${esc(a)}</span>${btn}</div>`}
-function semi(id,X,Y){const l1=S.p[id+'a'],l2=S.p[id+'b'];let ag=null;
-if(l1&&l2){const x=l1[1]+l2[0],y=l1[0]+l2[1];ag={x,y,w:x>y?X:y>x?Y:(S.p[id+'w']!=null?S.p[id+'w']:null)}}
-return{X,Y,ag,html:`<div class="card"><div class="hd">Semi-final ${id[1]}: ${esc(P[X])} v ${esc(P[Y])}</div><div class="note">Leg 1 at ${esc(P[Y])}</div>${row(id+'a','p',P[Y],P[X])}<div class="note">Leg 2 at ${esc(P[X])}</div>${row(id+'b','p',P[X],P[Y])}${ag?`<div class="agg">Aggregate: ${esc(P[X])} ${ag.x} - ${ag.y} ${esc(P[Y])}${ag.x==ag.y?tie(id+'w',X,Y):''}</div>`:''}</div>`}}
-function tie(k,X,Y){const v=S.p[k];if(!adm)return v!=null?` · ${esc(P[v])} advances`:' · tie-break pending';return `<br>Tie-break winner: <select data-w="${k}"><option value="">Select</option>${[X,Y].map(i=>`<option value="${i}" ${v===i?'selected':''}>${esc(P[i])}</option>`).join('')}</select>`}
-function playoffs(T){const s=T.slice(0,4).map(x=>x.i),a=semi('s1',s[0],s[3]),b=semi('s2',s[1],s[2]);let f='',champ='';
-if(a.ag&&b.ag&&a.ag.w!=null&&b.ag.w!=null){const p=a.ag.w,q=b.ag.w,r=S.p.f;f=`<div class="card"><div class="hd">Grand final</div>${row('f','p',P[p],P[q])}${r&&r[0]==r[1]?`<div class="agg">${tie('fw',p,q)}</div>`:''}</div>`;
-if(r){const w=r[0]>r[1]?p:r[0]<r[1]?q:S.p.fw;if(w!=null)champ=`<div class="champ"><div class="note">Champion</div><h2>🏆 ${esc(P[w])}</h2></div>`}}
-else f=`<div class="card"><div class="hd">Grand final</div><div class="note">Winners of both semi-finals meet in a single match.</div></div>`;
-return champ+a.html+b.html+f+`<div class="note">Seeds follow the live league table: 1st v 4th, 2nd v 3rd. Higher seed hosts leg 2.</div>`}
-function render(){const T=table(),played=Object.keys(S.r).length;let body='';
-if(tab=='table'){body=`<div class="card"><div class="sc-wrap"><table><tr><th>#</th><th>Player</th><th>PL</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GD</th><th>PTS</th></tr>${T.map((x,i)=>`<tr class="${i<4?'q':''}"><td><b>${i+1}</b></td><td>${esc(x.n)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.gd>0?'+':''}${x.gd}</td><td class="pts">${x.pts}</td></tr>`).join('')}</table></div><div class="note">${loading?'Loading scores…':'Top 4 (red) qualify for the playoffs. Ties: Pts, GD, GF, head-to-head.'}</div></div><button data-a="jpg" style="width:100%">⬇ Download standings (JPG)</button>`}
-else if(tab=='fx'){const q=fixtureSearch.trim().toLowerCase(),selected=P.findIndex(n=>n.toLowerCase()==q),matches=selected>=0?ALL.filter(m=>m.h==selected||m.a==selected):[],list=q?P.filter(n=>n.toLowerCase().includes(q)):P,showPick=selected<0||list.length>1;
-body=`<div class="card"><div class="hd">Player fixtures</div><input id="fixtureSearch" placeholder="Search player name…" value="${esc(fixtureSearch)}" style="width:100%;padding:12px;background:#0d0d0f;border:1px solid var(--line);border-radius:9px;color:var(--tx);font:inherit"><div class="note">${selected>=0?`${esc(P[selected])} · ${matches.length} matches`:'Choose a player to view their 17 individual fixtures.'}</div>${showPick?`<div class="pick">${list.map(n=>`<button class="g" data-a="pickplayer" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}</div>${selected>=0?`<div class="card"><div class="hd">${esc(P[selected])} · All fixtures</div>${matches.map(m=>row(m.id,'r',P[m.h],P[m.a])).join('')}</div>`:''}`}
-else body=playoffs(T);
-const l1=$('#l1').getAttribute('src'),l2=$('#l2').getAttribute('src');
-$('#app').innerHTML=`<header>${l1?`<img class="lg" src="${l1}" alt="SBX Legion">`:''}<div class="t"><h1>SBX Legion${adm?'<span class="adm">ADMIN</span>':''}</h1>${l2?`<img class="fc" src="${l2}" alt="EA Sports FC 27">`:''}</div><button class="g" data-a="${adm?'out':'login'}">${adm?'Logout':'Admin'}</button></header>
+      function h2h(a, b) {
+        const m = ALL.find(
+            (m) => (m.h == a.i && m.a == b.i) || (m.h == b.i && m.a == a.i),
+          ),
+          r = m && S.r[m.id];
+        if (!r) return 0;
+        const x = m.h == a.i ? r[0] : r[1],
+          y = m.h == a.i ? r[1] : r[0];
+        return y > x ? 1 : y < x ? -1 : 0;
+      }
+      function table() {
+        const t = P.map((n, i) => ({
+          i,
+          n,
+          p: 0,
+          w: 0,
+          d: 0,
+          l: 0,
+          gf: 0,
+          ga: 0,
+        }));
+        ALL.forEach((m) => {
+          const r = S.r[m.id];
+          if (!r) return;
+          const H = t[m.h],
+            A = t[m.a];
+          H.p++;
+          A.p++;
+          H.gf += r[0];
+          H.ga += r[1];
+          A.gf += r[1];
+          A.ga += r[0];
+          if (r[0] > r[1]) H.w++;
+          else if (r[0] < r[1]) A.w++;
+          else {
+            H.d++;
+            A.d++;
+          }
+        });
+        t.forEach((x) => {
+          x.l = x.p - x.w - x.d;
+          x.gd = x.gf - x.ga;
+          x.pts = x.w * 3 + x.d;
+        });
+        return t.sort(
+          (a, b) =>
+            b.pts - a.pts ||
+            b.gd - a.gd ||
+            b.gf - a.gf ||
+            h2h(a, b) ||
+            a.n.localeCompare(b.n),
+        );
+      }
+      function row(k, s, h, a) {
+        const r = S[s][k];
+        let mid,
+          btn = "";
+        if (adm) {
+          mid = `<div class="row"><input inputmode="numeric" data-in="${k}" value="${r ? r[0] : ""}"><b>-</b><input inputmode="numeric" data-in="${k}" value="${r ? r[1] : ""}"></div>`;
+          btn = `<div class="btns"><button data-a="save" data-k="${k}" data-s="${s}">Save result</button>${r ? `<button class="g" data-a="clear" data-k="${k}" data-s="${s}">Clear</button>` : ""}</div>`;
+        } else
+          mid = `<div class="s ${r ? "" : "n"}">${r ? r[0] + " - " + r[1] : "vs"}</div>`;
+        return `<div class="m"><span class="h">${esc(h)}</span>${mid}<span class="a">${esc(a)}</span>${btn}</div>`;
+      }
+      function semi(id, X, Y) {
+        const l1 = S.p[id + "a"],
+          l2 = S.p[id + "b"];
+        let ag = null;
+        if (l1 && l2) {
+          const x = l1[1] + l2[0],
+            y = l1[0] + l2[1];
+          ag = {
+            x,
+            y,
+            w:
+              x > y
+                ? X
+                : y > x
+                  ? Y
+                  : S.p[id + "w"] != null
+                    ? S.p[id + "w"]
+                    : null,
+          };
+        }
+        return {
+          X,
+          Y,
+          ag,
+          html: `<div class="card"><div class="hd">Semi-final ${id[1]}: ${esc(P[X])} v ${esc(P[Y])}</div><div class="note">Leg 1 at ${esc(P[Y])}</div>${row(id + "a", "p", P[Y], P[X])}<div class="note">Leg 2 at ${esc(P[X])}</div>${row(id + "b", "p", P[X], P[Y])}${ag ? `<div class="agg">Aggregate: ${esc(P[X])} ${ag.x} - ${ag.y} ${esc(P[Y])}${ag.x == ag.y ? tie(id + "w", X, Y) : ""}</div>` : ""}</div>`,
+        };
+      }
+      function tie(k, X, Y) {
+        const v = S.p[k];
+        if (!adm)
+          return v != null
+            ? ` · ${esc(P[v])} advances`
+            : " · tie-break pending";
+        return `<br>Tie-break winner: <select data-w="${k}"><option value="">Select</option>${[X, Y].map((i) => `<option value="${i}" ${v === i ? "selected" : ""}>${esc(P[i])}</option>`).join("")}</select>`;
+      }
+      function playoffs(T) {
+        const s = T.slice(0, 4).map((x) => x.i),
+          a = semi("s1", s[0], s[3]),
+          b = semi("s2", s[1], s[2]);
+        let f = "",
+          champ = "";
+        if (a.ag && b.ag && a.ag.w != null && b.ag.w != null) {
+          const p = a.ag.w,
+            q = b.ag.w,
+            r = S.p.f;
+          f = `<div class="card"><div class="hd">Grand final</div>${row("f", "p", P[p], P[q])}${r && r[0] == r[1] ? `<div class="agg">${tie("fw", p, q)}</div>` : ""}</div>`;
+          if (r) {
+            const w = r[0] > r[1] ? p : r[0] < r[1] ? q : S.p.fw;
+            if (w != null)
+              champ = `<div class="champ"><div class="note">Champion</div><h2>🏆 ${esc(P[w])}</h2></div>`;
+          }
+        } else
+          f = `<div class="card"><div class="hd">Grand final</div><div class="note">Winners of both semi-finals meet in a single match.</div></div>`;
+        return (
+          champ +
+          a.html +
+          b.html +
+          f +
+          `<div class="note">Seeds follow the live league table: 1st v 4th, 2nd v 3rd. Higher seed hosts leg 2.</div>`
+        );
+      }
+      function render() {
+        const T = table(),
+          played = Object.keys(S.r).length;
+        let body = "";
+        if (tab == "table") {
+          body = `<div class="card"><div class="sc-wrap"><table><tr><th>#</th><th>Player</th><th>PL</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GD</th><th>PTS</th></tr>${T.map((x, i) => `<tr class="${i < 4 ? "q" : ""}"><td><b>${i + 1}</b></td><td>${esc(x.n)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.gd > 0 ? "+" : ""}${x.gd}</td><td class="pts">${x.pts}</td></tr>`).join("")}</table></div><div class="note">${loading ? "Loading scores…" : "Top 4 (red) qualify for the playoffs. Ties: Pts, GD, GF, head-to-head."}</div></div><button data-a="jpg" style="width:100%">⬇ Download standings (JPG)</button>`;
+        } else if (tab == "fx") {
+          const q = fixtureSearch.trim().toLowerCase(),
+            selected = P.findIndex((n) => n.toLowerCase() == q),
+            matches =
+              selected >= 0
+                ? ALL.filter((m) => m.h == selected || m.a == selected)
+                : [],
+            list = q ? P.filter((n) => n.toLowerCase().includes(q)) : P,
+            showPick = selected < 0 || list.length > 1;
+          body = `<div class="card"><div class="hd">Player fixtures</div><input id="fixtureSearch" placeholder="Search player name…" value="${esc(fixtureSearch)}" style="width:100%;padding:12px;background:#0d0d0f;border:1px solid var(--line);border-radius:9px;color:var(--tx);font:inherit"><div class="note">${selected >= 0 ? `${esc(P[selected])} · ${matches.length} matches` : "Choose a player to view their 17 individual fixtures."}</div>${showPick ? `<div class="pick">${list.map((n) => `<button class="g" data-a="pickplayer" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}</div>${selected >= 0 ? `<div class="card"><div class="hd">${esc(P[selected])} · All fixtures</div>${matches.map((m) => row(m.id, "r", P[m.h], P[m.a])).join("")}</div>` : ""}`;
+        } else body = playoffs(T);
+        const l1 = $("#l1").getAttribute("src"),
+          l2 = $("#l2").getAttribute("src");
+        $("#app").innerHTML =
+          `<header>${l1 ? `<img class="lg" src="${l1}" alt="SBX Legion">` : ""}<div class="t"><h1>SBX Legion${adm ? '<span class="adm">ADMIN</span>' : ""}</h1>${l2 ? `<img class="fc" src="${l2}" alt="EA Sports FC 27">` : ""}</div><button class="g" data-a="${adm ? "out" : "login"}">${adm ? "Logout" : "Admin"}</button></header>
 <div class="stats"><div><b>18</b><span>Players</span></div><div><b>17</b><span>Matchweeks</span></div><div><b>${played}/153</b><span>Played</span></div><div><b>Top 4</b><span>Playoffs</span></div></div>
-<div class="tabs">${[['table','Table'],['fx','Fixtures'],['po','Playoffs']].map(t=>`<button class="${tab==t[0]?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>${body}
-${showLogin?`<div class="modal"><form id="lf"><div class="hd" style="font-size:20px">Admin login</div><input id="em" type="text" placeholder="Email" autocomplete="username" autocapitalize="none"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><div class="err">${esc(err)}</div><button type="submit">Login</button><button type="button" class="g" data-a="close">Cancel</button></form></div>`:''}`}
-function toast(t){const e=document.createElement('div');e.id='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
+<div class="tabs">${[
+            ["table", "Table"],
+            ["fx", "Fixtures"],
+            ["po", "Playoffs"],
+          ]
+            .map(
+              (t) =>
+                `<button class="${tab == t[0] ? "on" : ""}" data-a="tab" data-t="${t[0]}">${t[1]}</button>`,
+            )
+            .join("")}</div>${body}
+${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size:20px">Admin login</div><input id="em" type="text" placeholder="Email" autocomplete="username" autocapitalize="none"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><div class="err">${esc(err)}</div><button type="submit">Login</button><button type="button" class="g" data-a="close">Cancel</button></form></div>` : ""}`;
+      }
+      function toast(t) {
+        const e = document.createElement("div");
+        e.id = "toast";
+        e.textContent = t;
+        document.body.appendChild(e);
+        setTimeout(() => e.remove(), 3200);
+      }
 
-async function load(){
-  try{
-    const res=await fetch(SCRIPT_URL+"?action=get");
-    const d=await res.json();
-    S.r=d.r||{};S.p=d.p||{};
-  }catch(e){toast("Could not load scores")}
-  loading=false;render();
-}
+      async function load() {
+        try {
+          const res = await fetch(SCRIPT_URL + "?action=get");
+          const d = await res.json();
+          S.r = d.r || {};
+          S.p = d.p || {};
+        } catch (e) {
+          toast("Could not load scores");
+        }
+        loading = false;
+        render();
+      }
 
-async function commit(fn){
-  const snap=JSON.stringify({r:S.r,p:S.p});
-  fn();
-  render();
-  try{
-    const matches=ALL.map(m=>({id:m.id,home:P[m.h],away:P[m.a],score:S.r[m.id]||null}));
-    const res=await fetch(SCRIPT_URL,{
-      method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({action:"saveScores",token:TOKEN,matches,r:S.r,p:S.p})
-    });
-    const d=await res.json();
-    if(!d.ok)throw new Error(d.error||"Save failed");
-    toast("Saved to Google Sheet ✔");
-  }catch(e){
-    const o=JSON.parse(snap);
-    S.r=o.r;S.p=o.p;
-    render();
-    toast("Not saved: "+(e&&e.message||"network error"));
-  }
-}
+      async function commit(fn) {
+        const snap = JSON.stringify({ r: S.r, p: S.p });
+        fn();
+        render();
+        try {
+          const matches = ALL.map((m) => ({
+            id: m.id,
+            home: P[m.h],
+            away: P[m.a],
+            score: S.r[m.id] || null,
+          }));
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "saveScores",
+              token: TOKEN,
+              matches,
+              r: S.r,
+              p: S.p,
+            }),
+          });
+          const d = await res.json();
+          if (!d.ok) throw new Error(d.error || "Save failed");
+          toast("Saved to Google Sheet ✔");
+        } catch (e) {
+          const o = JSON.parse(snap);
+          S.r = o.r;
+          S.p = o.p;
+          render();
+          toast("Not saved: " + ((e && e.message) || "network error"));
+        }
+      }
 
-async function ok(e,p){try{const b=new TextEncoder().encode(e.trim().toLowerCase()+':'+p);const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');return h===HASH}catch(x){return false}}
+      async function ok(e, p) {
+        try {
+          const b = new TextEncoder().encode(e.trim().toLowerCase() + ":" + p);
+          const h = [
+            ...new Uint8Array(await crypto.subtle.digest("SHA-256", b)),
+          ]
+            .map((x) => x.toString(16).padStart(2, "0"))
+            .join("");
+          return h === HASH;
+        } catch (x) {
+          return false;
+        }
+      }
 
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-if(a=='tab'){tab=b.dataset.t;ss('tab',tab);render()}
-else if(a=='pickplayer'){fixtureSearch=b.dataset.n;render()}
-else if(a=='login'){showLogin=true;err='';render()}
-else if(a=='close'){showLogin=false;render()}
-else if(a=='out'){adm=false;TOKEN='';ss('adm','0');ss('tok','');render()}
-else if(a=='clear'){commit(()=>{delete S[b.dataset.s][b.dataset.k]})}
-else if(a=='save'){const k=b.dataset.k,s=b.dataset.s,v=[...document.querySelectorAll('[data-in="'+k+'"]')].map(i=>i.value.trim());
-if(v[0]===''&&v[1]===''){commit(()=>{delete S[s][k]});return}
-if(!v.every(x=>/^\d{1,2}$/.test(x))){toast('Enter both scores (0-99)');return}
-commit(()=>{S[s][k]=v.map(Number)})}
-else if(a=='jpg'){const T=table(),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=1200;canvas.height=900;ctx.fillStyle='#09090a';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#e10600';ctx.font='bold 42px Arial';ctx.fillText('SBX LEGION · FC27',60,70);ctx.fillStyle='#f4f4f5';ctx.font='bold 28px Arial';ctx.fillText('LEAGUE STANDINGS',60,125);ctx.fillStyle='#9b9ba4';ctx.font='18px Arial';ctx.fillText('TOP 4 QUALIFY FOR PLAYOFFS',60,165);const cols=[60,115,380,520,600,680,760,850,1030],heads=['#','PLAYER','PL','W','D','L','GF','GD','PTS'];ctx.fillStyle='#242428';ctx.fillRect(50,205,1100,46);ctx.font='bold 18px Arial';ctx.fillStyle='#9b9ba4';heads.forEach((h,i)=>ctx.fillText(h,cols[i],235));T.forEach((x,i)=>{const y=265+i*32;if(i<4){ctx.fillStyle='#2b1010';ctx.fillRect(50,y-24,1100,30)}ctx.fillStyle=i<4?'#e10600':'#f4f4f5';ctx.font='bold 18px Arial';ctx.fillText(String(i+1),cols[0],y);ctx.fillStyle='#f4f4f5';ctx.fillText(x.n,cols[1],y);[x.p,x.w,x.d,x.l,x.gf,x.gd,x.pts].forEach((v,j)=>ctx.fillText(String(v),cols[j+2],y));});const l=document.createElement('a');l.download='SBX_Legion_FC27_Standings.jpg';l.href=canvas.toDataURL('image/jpeg',0.92);l.click();}});
-document.addEventListener('input',ev=>{if(ev.target.id==='fixtureSearch'){fixtureSearch=ev.target.value;const pos=ev.target.selectionStart;render();const n=$('#fixtureSearch');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
-document.addEventListener('change',ev=>{const w=ev.target.closest('[data-w]');if(w&&w.value!=='')commit(()=>{S.p[w.dataset.w]=+w.value})});
-document.addEventListener('submit',async ev=>{ev.preventDefault();if(ev.target.id!='lf')return;
-if(await ok($('#em').value,$('#pw').value)){adm=true;TOKEN=$('#pw').value;ss('adm','1');ss('tok',TOKEN);showLogin=false}else err='Wrong email or password';render()});
+      document.addEventListener("click", async (ev) => {
+        const b = ev.target.closest("[data-a]");
+        if (!b) return;
+        const a = b.dataset.a;
+        if (a == "tab") {
+          tab = b.dataset.t;
+          ss("tab", tab);
+          render();
+        } else if (a == "pickplayer") {
+          fixtureSearch = b.dataset.n;
+          render();
+        } else if (a == "login") {
+          showLogin = true;
+          err = "";
+          render();
+        } else if (a == "close") {
+          showLogin = false;
+          render();
+        } else if (a == "out") {
+          adm = false;
+          TOKEN = "";
+          ss("adm", "0");
+          ss("tok", "");
+          render();
+        } else if (a == "clear") {
+          commit(() => {
+            delete S[b.dataset.s][b.dataset.k];
+          });
+        } else if (a == "save") {
+          const k = b.dataset.k,
+            s = b.dataset.s,
+            v = [...document.querySelectorAll('[data-in="' + k + '"]')].map(
+              (i) => i.value.trim(),
+            );
+          if (v[0] === "" && v[1] === "") {
+            commit(() => {
+              delete S[s][k];
+            });
+            return;
+          }
+          if (!v.every((x) => /^\d{1,2}$/.test(x))) {
+            toast("Enter both scores (0-99)");
+            return;
+          }
+          commit(() => {
+            S[s][k] = v.map(Number);
+          });
+        } else if (a == "jpg") {
+          const T = table(),
+            canvas = document.createElement("canvas"),
+            ctx = canvas.getContext("2d");
+          canvas.width = 1200;
+          canvas.height = 900;
+          ctx.fillStyle = "#09090a";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#e10600";
+          ctx.font = "bold 42px Arial";
+          ctx.fillText("SBX LEGION · FC27", 60, 70);
+          ctx.fillStyle = "#f4f4f5";
+          ctx.font = "bold 28px Arial";
+          ctx.fillText("LEAGUE STANDINGS", 60, 125);
+          ctx.fillStyle = "#9b9ba4";
+          ctx.font = "18px Arial";
+          ctx.fillText("TOP 4 QUALIFY FOR PLAYOFFS", 60, 165);
+          const cols = [60, 115, 380, 520, 600, 680, 760, 850, 1030],
+            heads = ["#", "PLAYER", "PL", "W", "D", "L", "GF", "GD", "PTS"];
+          ctx.fillStyle = "#242428";
+          ctx.fillRect(50, 205, 1100, 46);
+          ctx.font = "bold 18px Arial";
+          ctx.fillStyle = "#9b9ba4";
+          heads.forEach((h, i) => ctx.fillText(h, cols[i], 235));
+          T.forEach((x, i) => {
+            const y = 265 + i * 32;
+            if (i < 4) {
+              ctx.fillStyle = "#2b1010";
+              ctx.fillRect(50, y - 24, 1100, 30);
+            }
+            ctx.fillStyle = i < 4 ? "#e10600" : "#f4f4f5";
+            ctx.font = "bold 18px Arial";
+            ctx.fillText(String(i + 1), cols[0], y);
+            ctx.fillStyle = "#f4f4f5";
+            ctx.fillText(x.n, cols[1], y);
+            [x.p, x.w, x.d, x.l, x.gf, x.gd, x.pts].forEach((v, j) =>
+              ctx.fillText(String(v), cols[j + 2], y),
+            );
+          });
+          const l = document.createElement("a");
+          l.download = "SBX_Legion_FC27_Standings.jpg";
+          l.href = canvas.toDataURL("image/jpeg", 0.92);
+          l.click();
+        }
+      });
+      document.addEventListener("input", (ev) => {
+        if (ev.target.id === "fixtureSearch") {
+          fixtureSearch = ev.target.value;
+          const pos = ev.target.selectionStart;
+          render();
+          const n = $("#fixtureSearch");
+          if (n) {
+            n.focus();
+            n.setSelectionRange(pos, pos);
+          }
+        }
+      });
+      document.addEventListener("change", (ev) => {
+        const w = ev.target.closest("[data-w]");
+        if (w && w.value !== "")
+          commit(() => {
+            S.p[w.dataset.w] = +w.value;
+          });
+      });
+      document.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (ev.target.id != "lf") return;
+        if (await ok($("#em").value, $("#pw").value)) {
+          adm = true;
+          TOKEN = $("#pw").value;
+          ss("adm", "1");
+          ss("tok", TOKEN);
+          showLogin = false;
+        } else err = "Wrong email or password";
+        render();
+      });
 
-render();
-load();
-</script>
-</body></html>
+      render();
+      load();
+    </script>
+  </body>
+</html>
