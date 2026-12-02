@@ -376,7 +376,7 @@
         "Faijas",
       ];
       const HASH =
-        "a8f5ae7a250c4006be6b34e98af30cbb039aa7e53c93fa3a0a64e91cd7eacdc5";
+        "b87b6236a3e5762e90c447497bf561155b7740a047d67adfe6aab9d4813cc588";
       const S = { r: {}, p: {} };
       const $ = (s) => document.querySelector(s);
       const esc = (s) =>
@@ -418,7 +418,7 @@
       }
       const FX = gen(),
         ALL = FX.flat();
-      let adm = ss("adm") === "1",
+      let adm = ss("adm") === "1" && !!ss("tok"),
         tab = ss("tab") || "table",
         showLogin = false,
         err = "",
