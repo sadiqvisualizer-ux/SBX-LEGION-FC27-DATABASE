@@ -732,6 +732,17 @@
       // All 17 matches of player i, in matchweek order
       const pm = (i) =>
         ALL.filter((m) => m.h == i || m.a == i).sort((a, b) => rnd(a) - rnd(b));
+      // When a result was entered (saved in S.p._o). Results entered before
+      // this existed have no time, so they come first in matchweek order.
+      const ord = (m) => (S.p._o && S.p._o[m.id]) || 0;
+      const byEntry = (a, b) => ord(a) - ord(b) || rnd(a) - rnd(b);
+      function stamp(k) {
+        S.p._o = S.p._o || {};
+        if (!S.p._o[k]) S.p._o[k] = Date.now();
+      }
+      function unstamp(k) {
+        if (S.p._o) delete S.p._o[k];
+      }
       // "W" / "D" / "L" for player i in match m, or null if not played
       function res(m, i) {
         const r = S.r[m.id];
@@ -743,6 +754,7 @@
       function form(i) {
         const f = pm(i)
           .filter((m) => S.r[m.id])
+          .sort(byEntry)
           .slice(-5);
         if (!f.length) return `<div class="form"><span class="note" style="margin:0">–</span></div>`;
         return `<div class="form">${f
@@ -781,7 +793,7 @@
         const pos = T.findIndex((x) => x.i == i),
           x = T[pos],
           all = pm(i),
-          done = all.filter((m) => S.r[m.id]),
+          done = all.filter((m) => S.r[m.id]).sort(byEntry),
           todo = all.filter((m) => !S.r[m.id]),
           line = (m) => {
             if (adm) return row(m.id, "r", P[m.h], P[m.a]);
@@ -949,6 +961,7 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
         } else if (a == "clear") {
           commit(() => {
             delete S[b.dataset.s][b.dataset.k];
+            if (b.dataset.s == "r") unstamp(b.dataset.k);
           });
         } else if (a == "save") {
           const k = b.dataset.k,
@@ -959,6 +972,7 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
           if (v[0] === "" && v[1] === "") {
             commit(() => {
               delete S[s][k];
+              if (s == "r") unstamp(k);
             });
             return;
           }
@@ -968,6 +982,7 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
           }
           commit(() => {
             S[s][k] = v.map(Number);
+            if (s == "r") stamp(k);
           });
         } else if (a == "jpg") {
           const T = table(),
