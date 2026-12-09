@@ -895,6 +895,11 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
           });
           const d = await res.json();
           if (!d.ok) throw new Error(d.error || "Save failed");
+          // The sheet returns the entry order it recorded; use it so form updates
+          if (d.p) {
+            S.p = d.p;
+            render();
+          }
           toast("Saved to Google Sheet ✔");
         } catch (e) {
           const o = JSON.parse(snap);

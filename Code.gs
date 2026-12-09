@@ -39,12 +39,14 @@ function doPost(e) {
     if (d.token !== ADMIN_PASSWORD)
       return out({ ok: false, error: "Wrong admin password" });
 
-    getSheet(SHEET_DATA)
-      .getRange("A1")
-      .setValue(JSON.stringify({ r: d.r || {}, p: d.p || {} }));
-    writeMatches(d.matches || []);
+    const r = d.r || {};
+    const p = d.p || {};
+    p._o = entryOrder(r, p._o || {});
+
+    getSheet(SHEET_DATA).getRange("A1").setValue(JSON.stringify({ r: r, p: p }));
+    writeMatches(d.matches || [], p._o);
     writeStandings(d.matches || []);
-    return out({ ok: true });
+    return out({ ok: true, p: p });
   } catch (err) {
     return out({ ok: false, error: String(err) });
   } finally {
@@ -52,10 +54,40 @@ function doPost(e) {
   }
 }
 
-function writeMatches(matches) {
+// Remembers WHEN each result was first entered, so the site can show
+// matches and form in the order they were played (entered).
+// Keeps existing times, takes times sent by the website, stamps any
+// brand-new result with "now", and drops times of cleared results.
+function entryOrder(r, sent) {
+  let old = {};
+  let oldR = {};
+  try {
+    const raw = getSheet(SHEET_DATA).getRange("A1").getValue();
+    const prev = raw ? JSON.parse(raw) : {};
+    old = (prev.p && prev.p._o) || {};
+    oldR = prev.r || {};
+  } catch (err) {}
+  const o = {};
+  const now = Date.now();
+  Object.keys(r).forEach((id) => {
+    if (old[id]) o[id] = old[id];
+    else if (sent[id]) o[id] = sent[id];
+    else if (!oldR[id]) o[id] = now; // new result
+  });
+  return o;
+}
+
+function writeMatches(matches, order) {
+  order = order || {};
   const sh = getSheet(SHEET_MATCHES);
   sh.clearContents();
-  const rows = matches.map((m) => [
+  // Played matches first, in the order they were entered (oldest first),
+  // then upcoming matches.
+  const played = matches.filter((m) => m.score);
+  const upcoming = matches.filter((m) => !m.score);
+  played.sort((a, b) => (order[a.id] || 0) - (order[b.id] || 0));
+  const rows = played.concat(upcoming).map((m, i) => [
+    m.score ? i + 1 : "",
     m.id,
     m.home,
     m.away,
@@ -63,10 +95,10 @@ function writeMatches(matches) {
     m.score ? m.score[1] : "",
     m.score ? "Played" : "Upcoming",
   ]);
-  sh.getRange(1, 1, 1, 6).setValues([
-    ["Match ID", "Home", "Away", "Home Goals", "Away Goals", "Status"],
+  sh.getRange(1, 1, 1, 7).setValues([
+    ["Entered #", "Match ID", "Home", "Away", "Home Goals", "Away Goals", "Status"],
   ]);
-  if (rows.length) sh.getRange(2, 1, rows.length, 6).setValues(rows);
+  if (rows.length) sh.getRange(2, 1, rows.length, 7).setValues(rows);
 }
 
 function writeStandings(matches) {
