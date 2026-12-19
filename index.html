@@ -66,10 +66,16 @@
         gap: 12px;
       }
       header img.lg {
-        width: 58px;
-        height: 58px;
-        border-radius: 12px;
-        border: 2px solid var(--red);
+        height: 56px;
+        width: auto;
+        display: block;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
       }
       header .t {
         flex: 1;
@@ -356,6 +362,35 @@
       tr.pl {
         cursor: pointer;
       }
+      tr.gone td {
+        opacity: 0.5;
+      }
+      .bdg {
+        display: inline-block;
+        margin-left: 5px;
+        padding: 1px 5px;
+        border-radius: 5px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        vertical-align: 2px;
+        color: #fff;
+      }
+      .bdg.ok {
+        background: #2e9e5b;
+      }
+      .bdg.qm {
+        background: #d98a1c;
+      }
+      .bdg.no {
+        background: #4a4a50;
+        color: #c9c9cf;
+      }
+      .ph h2 .bdg {
+        font-family: system-ui, sans-serif;
+        font-size: 11px;
+        vertical-align: 5px;
+      }
       tr.pl:hover td {
         background: #1b1b1f;
       }
@@ -468,44 +503,243 @@
         color: var(--mut);
         font-size: 13px;
       }
-      .ball {
-        font-size: 44px;
-        line-height: 1;
-        animation:
-          bounce 0.6s ease-in infinite alternate,
-          spin 1.2s linear infinite;
+      /* Loading: SBX Legion logo pulsing with a red glow + sliding red bar */
+      .ldl {
+        width: 170px;
+        height: auto;
+        animation: pulse 1.4s ease-in-out infinite;
       }
-      .shadow {
-        width: 36px;
-        height: 6px;
-        margin-top: -6px;
+      .bar {
+        width: 170px;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .bar::after {
+        content: "";
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: 4px;
+        background: var(--red);
+        animation: slide 1.1s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(0.96);
+          filter: drop-shadow(0 0 0 #e1060000);
+        }
+        50% {
+          transform: scale(1.04);
+          filter: drop-shadow(0 0 18px #e10600aa);
+        }
+      }
+      @keyframes slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(260%);
+        }
+      }
+      /* Playoffs (knockout style) */
+      .pills {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+        overflow-x: auto;
+      }
+      .pills button {
+        background: #2a2a2f;
+        color: var(--tx);
+        border-radius: 999px;
+        padding: 8px 18px;
+        white-space: nowrap;
+      }
+      .pills button.on {
+        background: #fff;
+        color: #111;
+      }
+      .bracket {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        margin-bottom: 6px;
+      }
+      .bcol {
+        flex: 0 0 70%;
+        display: grid;
+        gap: 40px;
+      }
+      .tie {
+        height: 116px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 10px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        cursor: pointer;
+      }
+      .tlab,
+      .tfoot {
+        font-size: 11px;
+        color: var(--mut);
+      }
+      .tlab {
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .tl {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .tl.lost span {
+        text-decoration: line-through;
+        color: var(--mut);
+      }
+      .tl.lost b {
+        color: var(--mut);
+      }
+      .bconn {
+        flex: 0 0 18px;
+        margin: 58px 0;
+        border: 2px solid #3a3a40;
+        border-left: 0;
+        border-radius: 0 12px 12px 0;
+        position: relative;
+      }
+      .bconn::after {
+        content: "";
+        position: absolute;
+        right: -14px;
+        top: 50%;
+        width: 12px;
+        border-top: 2px solid #3a3a40;
+      }
+      .bfin {
+        flex: 0 0 62%;
+        margin-left: 14px;
+        display: flex;
+        align-items: center;
+      }
+      .fcard {
+        width: 100%;
+        text-align: center;
+        border-radius: 20px;
+        border: 1px solid #ffffff26;
+        padding: 16px 10px 14px;
+        background:
+          radial-gradient(circle at 50% 18%, #ffffff3a, transparent 55%),
+          linear-gradient(110deg, #c4100a, #6a0b0b 55%, #2b0d12);
+        cursor: pointer;
+      }
+      .fcard.big {
+        cursor: default;
+        padding: 24px 12px 18px;
+      }
+      .fsides {
+        display: grid;
+        grid-template-columns: 1fr auto auto auto 1fr;
+        align-items: center;
+        gap: 6px;
+      }
+      .fp {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        font-weight: 700;
+        font-size: 13px;
+        text-transform: uppercase;
+      }
+      .fp span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .fp.lost {
+        opacity: 0.55;
+      }
+      .av {
+        width: 46px;
+        height: 46px;
         border-radius: 50%;
-        background: #000;
-        opacity: 0.6;
-        animation: shrink 0.6s ease-in infinite alternate;
+        border: 2px solid #fff;
+        background: #0d0d0f;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font:
+          700 16px Oswald,
+          sans-serif;
       }
-      @keyframes bounce {
-        from {
-          translate: 0 -34px;
-        }
-        to {
-          translate: 0 0;
-        }
+      .fs {
+        min-width: 22px;
+        font:
+          700 34px Oswald,
+          sans-serif;
       }
-      @keyframes spin {
-        to {
-          rotate: 360deg;
-        }
+      .cup {
+        font-size: 64px;
+        line-height: 1;
+        filter: grayscale(1) brightness(1.7) drop-shadow(0 4px 8px #0008);
       }
-      @keyframes shrink {
-        from {
-          transform: scaleX(0.5);
-          opacity: 0.25;
-        }
-        to {
-          transform: scaleX(1);
-          opacity: 0.6;
-        }
+      .fcard.big .cup {
+        font-size: 84px;
+      }
+      .bfin .cup {
+        font-size: 44px;
+      }
+      .bfin .fs {
+        font-size: 24px;
+      }
+      .bfin .av {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+      }
+      .fl {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid #ffffff33;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .sheet {
+        width: 100%;
+        max-width: 420px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 20px 18px 12px;
+      }
+      .sheet .ttl {
+        text-align: center;
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 4px;
+      }
+      .sheet .lgl {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .sheet .close {
+        display: block;
+        margin: 12px 0 0 auto;
+        background: transparent;
+        color: var(--red);
+        font-size: 16px;
       }
       .adm {
         display: inline-block;
@@ -521,7 +755,7 @@
   </head>
   <body>
     <!-- >>> PASTE YOUR TWO ORIGINAL LOGO LINES HERE, replacing these two placeholders <<< -->
-    <img id="l1" hidden alt="" src="" />
+    <img id="l1" hidden alt="" src="logo.png" />
     <img id="l2" hidden alt="" src="" />
 
     <div id="app"></div>
@@ -592,6 +826,11 @@
       }
       const FX = gen(),
         ALL = FX.flat();
+      // Players who dropped out (index in P). Their matches are ignored
+      // everywhere. Fixtures stay the same so saved results keep matching.
+      const OUT = [16]; // Suhail
+      const active = (i) => !OUT.includes(i),
+        LG = ALL.filter((m) => active(m.h) && active(m.a)); // matches that count
       let adm = ss("adm") === "1" && !!ss("tok"),
         tab = ss("tab") || "table",
         showLogin = false,
@@ -599,6 +838,8 @@
         fixtureSearch = "",
         tv = ["short", "full", "form"].includes(ss("tv")) ? ss("tv") : "full",
         player = null,
+        po = ss("po") || "sf", // playoffs sub-tab: qm / sf / f
+        legOpen = null, // semi-final whose legs popup is open
         loading = true,
         TOKEN = ss("tok") || "";
 
@@ -622,8 +863,15 @@
           l: 0,
           gf: 0,
           ga: 0,
+          rem: 0,
         }));
-        ALL.forEach((m) => {
+        LG.forEach((m) => {
+          if (!S.r[m.id]) {
+            t[m.h].rem++;
+            t[m.a].rem++;
+          }
+        });
+        LG.forEach((m) => {
           const r = S.r[m.id];
           if (!r) return;
           const H = t[m.h],
@@ -645,15 +893,44 @@
           x.l = x.p - x.w - x.d;
           x.gd = x.gf - x.ga;
           x.pts = x.w * 3 + x.d;
+          x.max = x.pts + 3 * x.rem; // most points still possible
         });
-        return t.sort(
-          (a, b) =>
-            b.pts - a.pts ||
-            b.gd - a.gd ||
-            b.gf - a.gf ||
-            h2h(a, b) ||
-            a.n.localeCompare(b.n),
-        );
+        const T = t
+          .filter((x) => active(x.i))
+          .sort(
+            (a, b) =>
+              b.pts - a.pts ||
+              b.gd - a.gd ||
+              b.gf - a.gf ||
+              h2h(a, b) ||
+              a.n.localeCompare(b.n),
+          );
+        const done = LG.every((m) => S.r[m.id]);
+        // 4th and 5th level on everything incl. head-to-head at the end
+        // of the league -> one qualification match decides 4th place.
+        T.qm =
+          done &&
+          T.length > 4 &&
+          T[3].pts == T[4].pts &&
+          T[3].gd == T[4].gd &&
+          T[3].gf == T[4].gf &&
+          h2h(T[3], T[4]) == 0
+            ? [T[3].i, T[4].i]
+            : null;
+        T.forEach((x, k) => {
+          if (done) {
+            const inQM = T.qm && T.qm.includes(x.i);
+            x.q = k < 4 && !inQM;
+            x.e = k >= 4 && !inQM;
+          } else {
+            // Qualified: even losing every remaining match, at most 3
+            // others can reach (or tie) their points.
+            x.q = T.filter((y) => y !== x && y.max >= x.pts).length <= 3;
+            // Out: 4 or more players already have more than they can reach.
+            x.e = T.filter((y) => y !== x && y.pts > x.max).length >= 4;
+          }
+        });
+        return T;
       }
       function row(k, s, h, a) {
         const r = S[s][k];
@@ -686,12 +963,7 @@
                     : null,
           };
         }
-        return {
-          X,
-          Y,
-          ag,
-          html: `<div class="card"><div class="hd">Semi-final ${id[1]}: ${esc(P[X])} v ${esc(P[Y])}</div><div class="note">Leg 1 at ${esc(P[Y])}</div>${row(id + "a", "p", P[Y], P[X])}<div class="note">Leg 2 at ${esc(P[X])}</div>${row(id + "b", "p", P[X], P[Y])}${ag ? `<div class="agg">Aggregate: ${esc(P[X])} ${ag.x} - ${ag.y} ${esc(P[Y])}${ag.x == ag.y ? tie(id + "w", X, Y) : ""}</div>` : ""}</div>`,
-        };
+        return { id, X, Y, ag };
       }
       function tie(k, X, Y) {
         const v = S.p[k];
@@ -701,37 +973,92 @@
             : " · tie-break pending";
         return `<br>Tie-break winner: <select data-w="${k}"><option value="">Select</option>${[X, Y].map((i) => `<option value="${i}" ${v === i ? "selected" : ""}>${esc(P[i])}</option>`).join("")}</select>`;
       }
+      // Winner of a single match (or null): score r, players X/Y, tie-break pick k
+      const winner1 = (r, X, Y, k) =>
+        r == null || X == null || Y == null
+          ? null
+          : r[0] > r[1]
+            ? X
+            : r[0] < r[1]
+              ? Y
+              : S.p[k] != null
+                ? S.p[k]
+                : null;
+      const nm = (i) => (i == null ? "TBD" : esc(P[i]));
+      const ini = (i) => (i == null ? "?" : esc(P[i].slice(0, 2).toUpperCase()));
+      // Big gradient match card (final / qualification match)
+      function bigCard(X, Y, r, w, foot, click) {
+        const ready = X != null && Y != null && r;
+        return `<div class="fcard${click ? "" : " big"}"${click ? ' data-a="po" data-v="f"' : ""}><div class="fsides"><div class="fp${w != null && w !== X ? " lost" : ""}"><div class="av">${ini(X)}</div><span>${nm(X)}</span></div><div class="fs">${ready ? r[0] : ""}</div><div class="cup">🏆</div><div class="fs">${ready ? r[1] : ""}</div><div class="fp${w != null && w !== Y ? " lost" : ""}"><div class="av">${ini(Y)}</div><span>${nm(Y)}</span></div></div><div class="fl">${foot}</div></div>`;
+      }
+      // Bracket card for a two-legged semi-final
+      function tieCard(t, label) {
+        const ag = t.ag,
+          w = ag ? ag.w : null,
+          line = (i, sc) =>
+            `<div class="tl${w != null && w !== i ? " lost" : ""}"><span>${nm(i)}</span><b>${ag ? sc : "–"}</b></div>`;
+        return `<div class="tie"${t.Y != null ? ` data-a="leg" data-id="${t.id}"` : ""}><div class="tlab">${label}</div>${line(t.X, ag && ag.x)}${line(t.Y, ag && ag.y)}<div class="tfoot">${t.Y == null ? "Waiting for qualification match" : ag && ag.x == ag.y && w == null ? "Level on aggregate · tie-break pending" : "Tap to see both legs"}</div></div>`;
+      }
+      // Popup with both legs of a semi-final (admin can edit scores here)
+      function legSheet(t) {
+        const { X, Y, ag, id } = t,
+          leg = (k, h, a) => {
+            if (adm) return row(k, "p", P[h], P[a]);
+            const r = S.p[k];
+            return `<div class="mr"><span class="h">${esc(P[h])}</span><div class="s${r ? "" : " n"}">${r ? r[0] + " - " + r[1] : "vs"}</div><span>${esc(P[a])}</span></div>`;
+          };
+        return `<div class="modal" data-a="legclose"><div class="sheet" data-a="noop"><div class="ttl">Two-legged tie</div><div class="lgl">Leg 1 · at ${esc(P[Y])}</div>${leg(id + "a", Y, X)}<div class="lgl">Leg 2 · at ${esc(P[X])}</div>${leg(id + "b", X, Y)}${ag ? `<div class="agg">Aggregate: ${esc(P[X])} ${ag.x} - ${ag.y} ${esc(P[Y])}${ag.x == ag.y ? tie(id + "w", X, Y) : ""}</div>` : ""}<button class="close" data-a="legclose">Close</button></div></div>`;
+      }
       function playoffs(T) {
-        const s = T.slice(0, 4).map((x) => x.i),
-          a = semi("s1", s[0], s[3]),
-          b = semi("s2", s[1], s[2]);
-        let f = "",
-          champ = "";
-        if (a.ag && b.ag && a.ag.w != null && b.ag.w != null) {
-          const p = a.ag.w,
-            q = b.ag.w,
-            r = S.p.f;
-          f = `<div class="card"><div class="hd">Grand final</div>${row("f", "p", P[p], P[q])}${r && r[0] == r[1] ? `<div class="agg">${tie("fw", p, q)}</div>` : ""}</div>`;
-          if (r) {
-            const w = r[0] > r[1] ? p : r[0] < r[1] ? q : S.p.fw;
-            if (w != null)
-              champ = `<div class="champ"><div class="note">Champion</div><h2>🏆 ${esc(P[w])}</h2></div>`;
-          }
-        } else
-          f = `<div class="card"><div class="hd">Grand final</div><div class="note">Winners of both semi-finals meet in a single match.</div></div>`;
-        return (
-          champ +
-          a.html +
-          b.html +
-          f +
-          `<div class="note">Seeds follow the live league table: 1st v 4th, 2nd v 3rd. Higher seed hosts leg 2.</div>`
-        );
+        const s = T.slice(0, 4).map((x) => x.i);
+        let Q = null;
+        if (T.qm) {
+          // 4th place decided by a one-off qualification match
+          const [X, Y] = T.qm,
+            r = S.p.q;
+          Q = { X, Y, r, w: winner1(r, X, Y, "qw") };
+          s[3] = Q.w;
+        }
+        const A = s[3] != null ? semi("s1", s[0], s[3]) : { id: "s1", X: s[0], Y: null, ag: null },
+          B = semi("s2", s[1], s[2]),
+          fp = A.ag ? A.ag.w : null,
+          fq = B.ag ? B.ag.w : null,
+          fr = S.p.f,
+          champ = winner1(fr, fp, fq, "fw"),
+          tabs = [...(Q ? [["qm", "Qualification"]] : []), ["sf", "Semi-final"], ["f", "Final"]],
+          v = tabs.some((t) => t[0] == po) ? po : "sf",
+          pills = `<div class="pills">${tabs.map((t) => `<button class="${v == t[0] ? "on" : ""}" data-a="po" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>`,
+          finFoot = champ != null ? `Champion · ${esc(P[champ])}` : "Grand final · single match";
+        let body;
+        if (v == "qm") {
+          body = `${bigCard(Q.X, Q.Y, Q.r, Q.w, Q.w != null ? `${esc(P[Q.w])} qualifies for the playoffs` : "Qualification match · winner takes 4th place")}
+<div class="note">${esc(P[Q.X])} and ${esc(P[Q.Y])} finished level on points, goal difference, goals scored and head-to-head.</div>
+${adm ? `<div class="card" style="margin-top:12px">${row("q", "p", P[Q.X], P[Q.Y])}${Q.r && Q.r[0] == Q.r[1] ? `<div class="agg">${tie("qw", Q.X, Q.Y)}</div>` : ""}</div>` : ""}`;
+        } else if (v == "f") {
+          const ready = fp != null && fq != null;
+          body = `${champ != null ? `<div class="champ"><div class="note">Champion</div><h2>🏆 ${esc(P[champ])}</h2></div>` : ""}${bigCard(fp, fq, ready ? fr : null, champ, finFoot)}
+${!ready ? `<div class="note">Winners of both semi-finals meet in a single match.</div>` : adm ? `<div class="card" style="margin-top:12px">${row("f", "p", P[fp], P[fq])}${fr && fr[0] == fr[1] ? `<div class="agg">${tie("fw", fp, fq)}</div>` : ""}</div>` : ""}`;
+        } else {
+          body = `<div class="bracket"><div class="bcol">${tieCard(A, "Semi-final 1")}${tieCard(B, "Semi-final 2")}</div><div class="bconn"></div><div class="bfin">${bigCard(fp, fq, fp != null && fq != null ? fr : null, champ, finFoot, true)}</div></div>
+<div class="note">1st v 4th, 2nd v 3rd. Two legs, aggregate score decides. Higher seed hosts leg 2. Seeds follow the live league table.</div>
+${legOpen == "s1" && A.Y != null ? legSheet(A) : legOpen == "s2" ? legSheet(B) : ""}`;
+        }
+        return pills + body;
       }
       // Matchweek number of a match ("m3-4" -> 3), used to order a player's matches
       const rnd = (m) => +m.id.slice(1).split("-")[0];
       // All 17 matches of player i, in matchweek order
       const pm = (i) =>
-        ALL.filter((m) => m.h == i || m.a == i).sort((a, b) => rnd(a) - rnd(b));
+        LG.filter((m) => m.h == i || m.a == i).sort((a, b) => rnd(a) - rnd(b));
+      // Small badge after a name: Q = qualified, QM = qualification match, OUT = can't make top 4
+      const badge = (x, T) =>
+        T.qm && T.qm.includes(x.i)
+          ? ' <span class="bdg qm">QM</span>'
+          : x.q
+            ? ' <span class="bdg ok">Q</span>'
+            : x.e
+              ? ' <span class="bdg no">OUT</span>'
+              : "";
       // When a result was entered (saved in S.p._o). Results entered before
       // this existed have no time, so they come first in matchweek order.
       const ord = (m) => (S.p._o && S.p._o[m.id]) || 0;
@@ -787,7 +1114,7 @@
               `<button class="${tv == t[0] ? "on" : ""}" data-a="tv" data-v="${t[0]}">${t[1]}</button>`,
           )
           .join("")}</div>`;
-        return `${seg}<div class="card"><div class="sc-wrap"><table><tr><th>#</th><th>Player</th>${tv == "form" ? `<th class="r">Last 5 matches</th>` : H.map((h) => `<th>${h}</th>`).join("")}</tr>${T.map((x, i) => `<tr class="pl ${i < 4 ? "q" : ""}" data-a="player" data-i="${x.i}"><td><b>${i + 1}</b></td><td>${esc(x.n)}</td>${cells(x)}</tr>`).join("")}</table></div><div class="note">Top 4 (red) qualify for the playoffs. Ties: Pts, GD, GF, head-to-head. Tap a player to see their matches.</div></div><button data-a="jpg" style="width:100%">⬇ Download standings (JPG)</button>`;
+        return `${seg}<div class="card"><div class="sc-wrap"><table><tr><th>#</th><th>Player</th>${tv == "form" ? `<th class="r">Last 5 matches</th>` : H.map((h) => `<th>${h}</th>`).join("")}</tr>${T.map((x, i) => `<tr class="pl ${i < 4 ? "q" : ""}${x.e ? " gone" : ""}" data-a="player" data-i="${x.i}"><td><b>${i + 1}</b></td><td>${esc(x.n)}${badge(x, T)}</td>${cells(x)}</tr>`).join("")}</table></div><div class="note">Top 4 (red) qualify for the playoffs. Ties: Pts, GD, GF, head-to-head; if still level for 4th place, a qualification match decides it.<br><span class="bdg ok">Q</span> qualified for the playoffs · <span class="bdg no">OUT</span> can no longer reach the top 4${T.qm ? ` · <span class="bdg qm">QM</span> ${esc(P[T.qm[0]])} v ${esc(P[T.qm[1]])} play a qualification match for 4th (see Playoffs)` : ""}<br>Tap a player to see their matches.</div></div><button data-a="jpg" style="width:100%">⬇ Download standings (JPG)</button>`;
       }
       function playerView(T, i) {
         const pos = T.findIndex((x) => x.i == i),
@@ -802,7 +1129,7 @@
               cls = (p) => (p == i ? "me" : "op");
             return `<div class="mr"><span class="h ${cls(m.h)}">${esc(P[m.h])}</span><div class="s ${r ? x : "n"}">${r ? r[0] + " - " + r[1] : "vs"}</div><span class="${cls(m.a)}">${esc(P[m.a])}</span></div>`;
           };
-        return `<div class="ph"><button class="g back" data-a="back" aria-label="Back">←</button><div><h2>${esc(P[i])}</h2><div class="note" style="margin:2px 0 0">${pos + 1}${["st", "nd", "rd"][pos] || "th"} in the table · ${x.pts} pts</div></div></div>
+        return `<div class="ph"><button class="g back" data-a="back" aria-label="Back">←</button><div><h2>${esc(P[i])}${badge(x, T)}</h2><div class="note" style="margin:2px 0 0">${pos + 1}${["st", "nd", "rd"][pos] || "th"} in the table · ${x.pts} pts${x.q ? " · Qualified for the playoffs" : x.e ? " · Can no longer reach the top 4" : ""}</div></div></div>
 <div class="stats"><div><b>${x.p}</b><span>Played</span></div><div><b>${x.w}-${x.d}-${x.l}</b><span>W-D-L</span></div><div><b>${sgn(x.gd)}</b><span>Goal diff</span></div><div><b>${x.pts}</b><span>Points</span></div></div>
 <div class="card"><div class="hd">Form</div>${form(i)}</div>
 <div class="card"><div class="hd">Matches played</div>${done.length ? done.map(line).join("") : `<div class="note">No matches played yet.</div>`}</div>
@@ -810,33 +1137,31 @@ ${todo.length ? `<div class="card"><div class="hd">Upcoming matches</div>${todo.
       }
       function render() {
         const T = table(),
-          played = Object.keys(S.r).length;
+          played = LG.filter((m) => S.r[m.id]).length;
         let body = "";
         if (loading) {
-          body = `<div class="loader"><div class="ball">⚽</div><div class="shadow"></div>Loading scores…</div>`;
+          body = `<div class="loader"><img class="ldl" src="logo.png" alt="SBX Legion"><div class="bar"></div>Loading scores…</div>`;
         } else if (player != null) {
           body = playerView(T, player);
         } else if (tab == "table") {
           body = tableView(T);
         } else if (tab == "fx") {
           const q = fixtureSearch.trim().toLowerCase(),
-            selected = P.findIndex((n) => n.toLowerCase() == q),
-            matches =
-              selected >= 0
-                ? ALL.filter((m) => m.h == selected || m.a == selected)
-                : [],
-            list = q ? P.filter((n) => n.toLowerCase().includes(q)) : P,
+            names = P.filter((n, i) => active(i)),
+            selected = P.findIndex((n, i) => active(i) && n.toLowerCase() == q),
+            matches = selected >= 0 ? pm(selected) : [],
+            list = q ? names.filter((n) => n.toLowerCase().includes(q)) : names,
             showPick = selected < 0 || list.length > 1;
-          body = `<div class="card"><div class="hd">Player fixtures</div><input id="fixtureSearch" placeholder="Search player name…" value="${esc(fixtureSearch)}" style="width:100%;padding:12px;background:#0d0d0f;border:1px solid var(--line);border-radius:9px;color:var(--tx);font:inherit"><div class="note">${selected >= 0 ? `${esc(P[selected])} · ${matches.length} matches` : "Choose a player to view their 17 individual fixtures."}</div>${showPick ? `<div class="pick">${list.map((n) => `<button class="g" data-a="pickplayer" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}</div>${selected >= 0 ? `<div class="card"><div class="hd">${esc(P[selected])} · All fixtures</div>${matches.map((m) => row(m.id, "r", P[m.h], P[m.a])).join("")}</div>` : ""}`;
+          body = `<div class="card"><div class="hd">Player fixtures</div><input id="fixtureSearch" placeholder="Search player name…" value="${esc(fixtureSearch)}" style="width:100%;padding:12px;background:#0d0d0f;border:1px solid var(--line);border-radius:9px;color:var(--tx);font:inherit"><div class="note">${selected >= 0 ? `${esc(P[selected])} · ${matches.length} matches` : "Choose a player to view their individual fixtures."}</div>${showPick ? `<div class="pick">${list.map((n) => `<button class="g" data-a="pickplayer" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}</div>${selected >= 0 ? `<div class="card"><div class="hd">${esc(P[selected])} · All fixtures</div>${matches.map((m) => row(m.id, "r", P[m.h], P[m.a])).join("")}</div>` : ""}`;
         } else body = playoffs(T);
         const l1 = $("#l1").getAttribute("src"),
           l2 = $("#l2").getAttribute("src");
         $("#app").innerHTML =
-          `<header>${l1 ? `<img class="lg" src="${l1}" alt="SBX Legion">` : ""}<div class="t"><h1>SBX Legion${adm ? '<span class="adm">ADMIN</span>' : ""}</h1>${l2 ? `<img class="fc" src="${l2}" alt="EA Sports FC 27">` : ""}</div><button class="g" data-a="${adm ? "out" : "login"}">${adm ? "Logout" : "Admin"}</button></header>
+          `<header>${l1 ? `<img class="lg" src="${l1}" alt="SBX Legion">` : ""}<div class="t"><h1>${l1 ? '<span class="sr">SBX Legion</span>' : "SBX Legion"}${adm ? '<span class="adm">ADMIN</span>' : ""}</h1>${l2 ? `<img class="fc" src="${l2}" alt="EA Sports FC 27">` : ""}</div><button class="g" data-a="${adm ? "out" : "login"}">${adm ? "Logout" : "Admin"}</button></header>
 ${
   player != null && !loading
     ? body
-    : `<div class="stats"><div><b>18</b><span>Players</span></div><div><b>17</b><span>Matchweeks</span></div><div><b>${loading ? "–" : played}/153</b><span>Played</span></div><div><b>Top 4</b><span>Playoffs</span></div></div>
+    : `<div class="stats"><div><b>${P.length - OUT.length}</b><span>Players</span></div><div><b>17</b><span>Matchweeks</span></div><div><b>${loading ? "–" : played}/${LG.length}</b><span>Played</span></div><div><b>Top 4</b><span>Playoffs</span></div></div>
 <div class="tabs">${[
             ["table", "Table"],
             ["fx", "Fixtures"],
@@ -876,7 +1201,7 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
         fn();
         render();
         try {
-          const matches = ALL.map((m) => ({
+          const matches = LG.map((m) => ({
             id: m.id,
             home: P[m.h],
             away: P[m.a],
@@ -932,6 +1257,19 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
           tab = b.dataset.t;
           ss("tab", tab);
           render();
+        } else if (a == "po") {
+          po = b.dataset.v;
+          ss("po", po);
+          legOpen = null;
+          render();
+        } else if (a == "leg") {
+          legOpen = b.dataset.id;
+          render();
+        } else if (a == "legclose") {
+          legOpen = null;
+          render();
+        } else if (a == "noop") {
+          // click inside the popup: keep it open
         } else if (a == "tv") {
           tv = b.dataset.v;
           ss("tv", tv);
