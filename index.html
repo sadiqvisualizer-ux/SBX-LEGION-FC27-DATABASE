@@ -282,6 +282,44 @@
       .champ h2 {
         font-size: 30px;
       }
+      .champ .party {
+        margin-top: 10px;
+        padding: 6px 14px;
+        font-size: 13px;
+      }
+      .champ.cheer {
+        animation: cheer 1.6s ease-out;
+      }
+      .champ.cheer h2 {
+        animation: champpop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      @keyframes cheer {
+        0% {
+          box-shadow: 0 0 0 0 #e10600cc;
+        }
+        40% {
+          box-shadow: 0 0 40px 10px #e1060099;
+        }
+        100% {
+          box-shadow: 0 0 0 0 #e1060000;
+        }
+      }
+      @keyframes champpop {
+        0% {
+          transform: scale(0.4);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      #confetti {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 40;
+      }
       .pick {
         display: flex;
         flex-wrap: wrap;
@@ -840,6 +878,7 @@
         player = null,
         po = ss("po") || "sf", // playoffs sub-tab: qm / sf / f
         legOpen = null, // semi-final whose legs popup is open
+        CHAMP = null, // league champion (set when the playoffs view renders)
         loading = true,
         TOKEN = ss("tok") || "";
 
@@ -1029,6 +1068,7 @@
           v = tabs.some((t) => t[0] == po) ? po : "sf",
           pills = `<div class="pills">${tabs.map((t) => `<button class="${v == t[0] ? "on" : ""}" data-a="po" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>`,
           finFoot = champ != null ? `Champion · ${esc(P[champ])}` : "Grand final · single match";
+        CHAMP = champ;
         let body;
         if (v == "qm") {
           body = `${bigCard(Q.X, Q.Y, Q.r, Q.w, Q.w != null ? `${esc(P[Q.w])} qualifies for the playoffs` : "Qualification match · winner takes 4th place")}
@@ -1036,7 +1076,7 @@
 ${adm ? `<div class="card" style="margin-top:12px">${row("q", "p", P[Q.X], P[Q.Y])}${Q.r && Q.r[0] == Q.r[1] ? `<div class="agg">${tie("qw", Q.X, Q.Y)}</div>` : ""}</div>` : ""}`;
         } else if (v == "f") {
           const ready = fp != null && fq != null;
-          body = `${champ != null ? `<div class="champ"><div class="note">Champion</div><h2>🏆 ${esc(P[champ])}</h2></div>` : ""}${bigCard(fp, fq, ready ? fr : null, champ, finFoot)}
+          body = `${champ != null ? `<div class="champ"><div class="note">Champion</div><h2>🏆 ${esc(P[champ])}</h2><button class="g party" data-a="party">🎉 Celebrate</button></div>` : ""}${bigCard(fp, fq, ready ? fr : null, champ, finFoot)}
 ${!ready ? `<div class="note">Winners of both semi-finals meet in a single match.</div>` : adm ? `<div class="card" style="margin-top:12px">${row("f", "p", P[fp], P[fq])}${fr && fr[0] == fr[1] ? `<div class="agg">${tie("fw", fp, fq)}</div>` : ""}</div>` : ""}`;
         } else {
           body = `<div class="bracket"><div class="bcol">${tieCard(A, "Semi-final 1")}${tieCard(B, "Semi-final 2")}</div><div class="bconn"></div><div class="bfin">${bigCard(fp, fq, fp != null && fq != null ? fr : null, champ, finFoot, true)}</div></div>
@@ -1183,6 +1223,134 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
         setTimeout(() => e.remove(), 3200);
       }
 
+      // ---------- Champion celebration: confetti + fanfare & crowd cheer ----------
+      // Sound is generated with the Web Audio API (no audio file needed).
+      let AC = null;
+      function unlockAudio() {
+        // Phones only allow sound after a tap, so create/resume it on taps
+        try {
+          AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+          if (AC.state == "suspended") AC.resume();
+        } catch (e) {}
+      }
+      function playFanfare() {
+        if (!AC) return;
+        const t0 = AC.currentTime + 0.05,
+          out = AC.createGain();
+        out.gain.value = 0.5;
+        out.connect(AC.destination);
+        // brassy note: sawtooth + square through a soft filter
+        const note = (f, at, len, vol = 0.22) => {
+          const lp = AC.createBiquadFilter(),
+            g = AC.createGain();
+          lp.type = "lowpass";
+          lp.frequency.value = 2600;
+          g.gain.setValueAtTime(0, t0 + at);
+          g.gain.linearRampToValueAtTime(vol, t0 + at + 0.03);
+          g.gain.setValueAtTime(vol, t0 + at + len - 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + at + len + 0.25);
+          ["sawtooth", "square"].forEach((type, k) => {
+            const o = AC.createOscillator();
+            o.type = type;
+            o.frequency.value = f * (k ? 1.003 : 1);
+            o.connect(lp);
+            o.start(t0 + at);
+            o.stop(t0 + at + len + 0.3);
+          });
+          lp.connect(g);
+          g.connect(out);
+        };
+        // da-da-da DAAA … da-DAAAA
+        [
+          [523.25, 0, 0.14],
+          [523.25, 0.16, 0.14],
+          [523.25, 0.32, 0.14],
+          [659.25, 0.48, 0.45],
+          [587.33, 0.98, 0.16],
+          [659.25, 1.16, 0.16],
+          [783.99, 1.34, 0.9],
+        ].forEach((n) => note(...n));
+        // final chord under the last note
+        [392, 523.25, 659.25].forEach((f) => note(f, 1.34, 0.9, 0.12));
+        // crowd cheer: filtered noise that swells and fades
+        const len = 3.6,
+          buf = AC.createBuffer(1, AC.sampleRate * len, AC.sampleRate),
+          d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = AC.createBufferSource(),
+          bp = AC.createBiquadFilter(),
+          g = AC.createGain();
+        src.buffer = buf;
+        bp.type = "bandpass";
+        bp.frequency.value = 1100;
+        bp.Q.value = 0.5;
+        g.gain.setValueAtTime(0, t0 + 0.3);
+        g.gain.linearRampToValueAtTime(0.35, t0 + 1.2);
+        g.gain.linearRampToValueAtTime(0.25, t0 + 2.4);
+        g.gain.linearRampToValueAtTime(0, t0 + 0.3 + len);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(out);
+        src.start(t0 + 0.3);
+      }
+      function confetti() {
+        const old = document.getElementById("confetti");
+        if (old) old.remove();
+        const c = document.createElement("canvas"),
+          x = c.getContext("2d"),
+          W = (c.width = innerWidth),
+          H = (c.height = innerHeight),
+          colors = ["#e10600", "#ffffff", "#ffd23f", "#ff6b63", "#b0b0b8"],
+          bits = [];
+        c.id = "confetti";
+        document.body.appendChild(c);
+        // two cannons from the bottom corners + a shower from the top
+        for (let i = 0; i < 220; i++) {
+          const side = i % 3,
+            fromTop = side == 2;
+          bits.push({
+            x: fromTop ? Math.random() * W : side ? W + 10 : -10,
+            y: fromTop ? -20 - Math.random() * H * 0.5 : H * 0.85,
+            vx: fromTop ? Math.random() * 2 - 1 : (side ? -1 : 1) * (4 + Math.random() * 7),
+            vy: fromTop ? 2 + Math.random() * 3 : -(10 + Math.random() * 9),
+            s: 6 + Math.random() * 7,
+            r: Math.random() * 6,
+            vr: Math.random() * 0.3 - 0.15,
+            c: colors[i % colors.length],
+          });
+        }
+        const end = performance.now() + 5000;
+        (function frame(now) {
+          x.clearRect(0, 0, W, H);
+          bits.forEach((b) => {
+            b.vy += 0.25;
+            b.vx *= 0.99;
+            b.x += b.vx;
+            b.y += b.vy;
+            b.r += b.vr;
+            x.save();
+            x.translate(b.x, b.y);
+            x.rotate(b.r);
+            x.fillStyle = b.c;
+            x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+            x.restore();
+          });
+          if (now < end) requestAnimationFrame(frame);
+          else c.remove();
+        })(performance.now());
+      }
+      function celebrate() {
+        if (CHAMP == null) return;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) confetti();
+        playFanfare();
+        const h = document.querySelector(".champ");
+        if (h) {
+          h.classList.remove("cheer");
+          void h.offsetWidth; // restart the animation
+          h.classList.add("cheer");
+        }
+      }
+
       async function load() {
         try {
           const res = await fetch(SCRIPT_URL + "?action=get");
@@ -1197,7 +1365,8 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
       }
 
       async function commit(fn) {
-        const snap = JSON.stringify({ r: S.r, p: S.p });
+        const snap = JSON.stringify({ r: S.r, p: S.p }),
+          champBefore = CHAMP;
         fn();
         render();
         try {
@@ -1226,6 +1395,8 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
             render();
           }
           toast("Saved to Google Sheet ✔");
+          // A champion was just decided (or changed) -> celebrate!
+          if (CHAMP != null && CHAMP !== champBefore) celebrate();
         } catch (e) {
           const o = JSON.parse(snap);
           S.r = o.r;
@@ -1250,10 +1421,13 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
       }
 
       document.addEventListener("click", async (ev) => {
+        unlockAudio();
         const b = ev.target.closest("[data-a]");
         if (!b) return;
         const a = b.dataset.a;
-        if (a == "tab") {
+        if (a == "party") {
+          celebrate();
+        } else if (a == "tab") {
           tab = b.dataset.t;
           ss("tab", tab);
           render();
@@ -1262,6 +1436,8 @@ ${showLogin ? `<div class="modal"><form id="lf"><div class="hd" style="font-size
           ss("po", po);
           legOpen = null;
           render();
+          // Opening the Final once a champion is crowned -> celebrate
+          if (po == "f" && CHAMP != null) celebrate();
         } else if (a == "leg") {
           legOpen = b.dataset.id;
           render();
